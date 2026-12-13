@@ -77,7 +77,11 @@ internal fun pickVolumes(context: Context): List<PickVolume> =
     listOf(PickVolume(Environment.getExternalStorageDirectory(), context.getString(R.string.games_internal), removable = false)) +
         GameStorage.options(context).mapNotNull { o ->
             File(o.path.substringBefore("/Android/")).takeIf { it.isDirectory }?.let { PickVolume(it, o.name, removable = true) }
-        }.distinctBy { it.root.absolutePath }
+        }.distinctBy { it.root.absolutePath } +
+        listOfNotNull(
+            File(com.droiddeck.launcher.runtime.LinuxRuntime.rootDir(context), "root/.local/share/Steam/steamapps/compatdata")
+                .takeIf { it.isDirectory }?.let { PickVolume(it, context.getString(R.string.games_proton_folders), removable = false) },
+        )
 
 internal class PickFolder(val dir: File, val readable: Boolean)
 

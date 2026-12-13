@@ -380,6 +380,7 @@
     <string name="summary_remove_game">Remove %1$s</string>
     <string name="mode_added_remove_confirm">Remove?</string>
     <string name="games_add">Add game</string>
+    <string name="games_proton_folders">Proton folders (Linux system)</string>
     <string name="games_add_title">Add a game:</string>
     <string name="games_pick_exe_title">Pick the exe:</string>
     <string name="games_add_unreachable">This location is not available in the session</string>

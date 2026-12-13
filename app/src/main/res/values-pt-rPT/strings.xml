@@ -356,6 +356,7 @@
     <string name="summary_remove_game">Remover %1$s</string>
     <string name="mode_added_remove_confirm">Remover?</string>
     <string name="games_add">Adicionar jogo</string>
+    <string name="games_proton_folders">Pastas do Proton (Sistema Linux)</string>
     <string name="games_add_title">Adicionar um jogo:</string>
     <string name="games_pick_exe_title">Escolha o exe:</string>
     <string name="games_add_unreachable">Esta localização não está disponível na sessão</string>
