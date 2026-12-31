@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -26,6 +27,7 @@ PLAN = [
     ('DroidDeck-Components', 'ubuntu-r1-rc9', None, I18N),
     ('DroidDeck-Components', 'desktop-kde-r3', None, I18N),
     ('DroidDeck-Components', 'fex-rootfs-ubuntu-24.04-2026-08-11', None, None),
+    ('DroidDeck-Components', 'droiddeck-esync-index', r'^index\.json(\.sig)?$|^bundle-20261226-164526|^bundle-20261004-142603', None),
     ('DroidDeck-Components', 'Dxvk-Linux', None, None),
     ('DroidDeck-Components', 'Dxvk-arm64ec-Linux', None, None),
     ('DroidDeck-Components', 'Dxvk-gplasync-Linux', None, None),
@@ -35,14 +37,44 @@ PLAN = [
     ('DroidDeck-Components', 'droiddeck-esync-valve', None, None),
     ('DroidDeck-Components', 'droiddeck-esync-ge', None, None),
     ('DroidDeck-Components', 'droiddeck-esync-cachyos', None, None),
-    ('DroidDeck-Components', 'droiddeck-esync-index', r'^index\.json(\.sig)?$|^bundle-20261226-164526|^bundle-20261004-142603', None),
 ]
 SOURCES = ['DroidDeck', 'DroidDeck-Components', 'DroidDeck-Proton', 'Drivers', 'DD-FEX']
 
 
+PAUSE = 8
+
+
+def opened(url, use):
+    """GitLab answers 429 with Retry-After when a client downloads too much too fast."""
+    for attempt in range(6):
+        time.sleep(PAUSE)
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                return use(r)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 and e.code < 500 or attempt == 5:
+                raise
+            wait = e.headers.get('Retry-After', '')
+            wait = min(int(wait), 1800) if wait.isdigit() else 60 * (attempt + 1)
+            print(f'@@WAIT {e.code}: {wait} s', flush=True)
+            time.sleep(wait)
+        except (TimeoutError, urllib.error.URLError, ConnectionError):
+            if attempt == 5:
+                raise
+
+
 def get(path):
-    with urllib.request.urlopen(API + path, timeout=90) as r:
-        return json.load(r), r.headers.get('X-Next-Page', '')
+    return opened(API + path, lambda r: (json.load(r), r.headers.get('X-Next-Page', '')))
+
+
+def download(url, path):
+    def save(r):
+        with open(path, 'wb') as f:
+            shutil.copyfileobj(r, f, 1 << 20)
+        size = r.headers.get('Content-Length')
+        if size and path.stat().st_size != int(size):
+            raise ConnectionError(f'{path.name}: truncated')
+    opened(url, save)
 
 
 def pages(path):
@@ -85,8 +117,7 @@ def catalog_digests():
                 walk(child)
 
     for name in ('fex.json', 'desktop.json', 'linuxfs-ubuntu.json'):
-        with urllib.request.urlopen(f'https://gitlab.com/{GROUP}/DroidDeck-Components/-/raw/main/{name}', timeout=90) as r:
-            walk(json.load(r))
+        walk(opened(f'https://gitlab.com/{GROUP}/DroidDeck-Components/-/raw/main/{name}', json.load))
     return known, walk
 
 
@@ -153,7 +184,7 @@ def mirror(project, tag, only, skip, catalog, pinned, walk):
         name = link['name']
         if '/' in name or (only and not re.search(only, name)) or (skip and skip.search(name)):
             continue
-        subprocess.run(['curl', '-fsSL', '--retry', '5', '--retry-all-errors', '-o', str(folder / name), link['direct_asset_url']], check=True)
+        download(link['direct_asset_url'], folder / name)
     files = sorted(folder.iterdir())
     side = sidecars(folder)
     if tag == 'droiddeck-esync-index':
@@ -215,7 +246,7 @@ def main():
     catalog, walk = catalog_digests()
     pinned = pins()
     failed = []
-    jobs = [(p[1], lambda p=p: mirror(*p, catalog, pinned, walk)) for p in PLAN] + [('sources', sources)]
+    jobs = [('sources', sources)] + [(p[1], lambda p=p: mirror(*p, catalog, pinned, walk)) for p in PLAN]
     for name, job in jobs:
         try:
             job()

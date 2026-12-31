@@ -29,7 +29,7 @@ jobs:
           done
   mirror:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       GH_TOKEN: ${{ github.token }}
       MIRROR_TARGET: f1fe7646575a73c1d4d714a8805e526feeb46b00
