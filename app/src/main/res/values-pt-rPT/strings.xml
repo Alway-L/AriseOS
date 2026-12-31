@@ -838,7 +838,7 @@
     <string name="setup_logs">Registos da sessão</string>
     <string name="setup_logs_hint">Guardados após cada sessão</string>
     <string name="setup_game_debug_logs">Registos de depuração dos jogos</string>
-    <string name="setup_game_debug_logs_hint">Inclui diagnósticos do Proton, do Wine e de gráficos na próxima sessão e depois desliga-se sozinho. Os jogos ficam muito mais lentos enquanto estiver ligado.</string>
+    <string name="setup_game_debug_logs_hint">Inclui diagnósticos do Proton, do Wine e de gráficos no próximo arranque de um jogo. Os jogos podem ficar muito mais lentos enquanto estiver ligado.</string>
     <string name="setup_game_debug_logs_restart">Reinicie esta sessão para guardar os registos de depuração dos jogos</string>
     <string name="setup_logging_update_failed">Não foi possível atualizar os registos. Verifique o interruptor e tente novamente.</string>
     <string name="setup_agent_commands">Ferramentas de depuração</string>
@@ -3542,4 +3542,32 @@
         <item quantity="many">%d arquivos</item>
         <item quantity="other">%d arquivos</item>
     </plurals>
+    <string name="advice_title">Antes de jogar</string>
+    <string name="advice_body">Estas opções estão ativas e podem tornar o jogo lento ou impedir que funcione. O melhor é alterá-las, mas a escolha é sua.</string>
+    <string name="advice_clear">Tudo certo. Nada aqui torna o jogo lento agora.</string>
+    <string name="advice_slow">Pode tornar lento</string>
+    <string name="advice_incompatible">Pode ser incompatível</string>
+    <string name="advice_start">Jogar</string>
+    <string name="advice_start_anyway">Continuar assim</string>
+    <string name="advice_never">Não voltar a avisar sobre estas opções</string>
+    <string name="advice_turn_off">Desligar</string>
+    <string name="advice_turn_on">Ligar</string>
+    <string name="advice_remove">Remover</string>
+    <string name="advice_use_recommended">Usar recomendado</string>
+    <string name="advice_open_settings">Abrir</string>
+    <string name="advice_debug_logs">Registos de depuração dos jogos ligados</string>
+    <string name="advice_debug_logs_detail">Gravam constantemente e podem reduzir o jogo a poucos fotogramas por segundo. Mantenha-os ligados só para comunicar um problema.</string>
+    <string name="advice_debug_variables">Variáveis de depuração no perfil</string>
+    <string name="advice_debug_variables_detail">Este perfil define variáveis como WINEDEBUG ou PROTON_LOG, ou desliga a cache de shaders.</string>
+    <string name="advice_fex_slow_detail">Esta predefinição do FEX privilegia a estabilidade em vez da velocidade. Mantenha-a se o jogo só funcionar assim.</string>
+    <string name="advice_fex_breaking_detail">Esta predefinição do FEX ignora verificações de que alguns jogos precisam, e estes podem fechar ou não abrir.</string>
+    <string name="advice_sync">Sincronização rápida desligada</string>
+    <string name="advice_sync_detail">Os jogos esperam pelo wineserver em cada thread. O recomendado é o droiddeck-ntsync.</string>
+    <string name="advice_seccomp_detail">Corrige erros em alguns kernels, mas torna mais lento o acesso a ficheiros e as chamadas do sistema.</string>
+    <string name="advice_fast_path">Caminho rápido do proot desligado</string>
+    <string name="advice_fast_path_detail">As procuras de ficheiros ficam mais lentas e o jogo pode engasgar.</string>
+    <string name="advice_power_saver">Poupança de bateria ligada</string>
+    <string name="advice_power_saver_detail">O Android reduz a velocidade do processador enquanto estiver ligada.</string>
+    <string name="advice_heat">O dispositivo está muito quente</string>
+    <string name="advice_heat_detail">O Android está a limitar a velocidade. Deixe-o arrefecer, fora do carregador, antes de jogar.</string>
 </resources>

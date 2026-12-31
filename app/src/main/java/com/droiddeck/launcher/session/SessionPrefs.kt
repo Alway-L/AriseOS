@@ -765,16 +765,9 @@ object SessionPrefs {
         )
     }
 
-    /** Extra Proton, Wine and graphics diagnostics for one session; they slow games to a crawl. */
+    /** Extra Proton, Wine and graphics diagnostics for game launches; off unless chosen. */
     fun gameDebugLogsEnabled(context: Context): Boolean =
         prefs(context).getBoolean("gameDebugLogsEnabled", false)
-
-    /** Turns off game debug logs left on by versions where they stayed on until switched off by hand. */
-    fun retireStandingGameDebugLogs(context: Context) {
-        val key = "gameDebugLogsOneSession"
-        if (prefs(context).getBoolean(key, false)) return
-        if (setGameDebugLogsEnabled(context, false)) prefs(context).edit().putBoolean(key, true).apply()
-    }
 
     fun setGameDebugLogsEnabled(context: Context, on: Boolean): Boolean = synchronized(GameEnvironmentStore) {
         setLogPreference(

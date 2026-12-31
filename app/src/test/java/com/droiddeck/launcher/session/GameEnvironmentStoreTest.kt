@@ -47,17 +47,6 @@ class GameEnvironmentStoreTest {
         assertFalse(JSONObject(guest.readText()).getBoolean(GameEnvironmentStore.GAME_DEBUG_LOGS))
     }
 
-    @Test fun standingGameDebugLogsAreRetiredOnce() {
-        val prefs = context.getSharedPreferences("session", Context.MODE_PRIVATE)
-        prefs.edit().remove("gameDebugLogsOneSession").commit()
-        SessionPrefs.setGameDebugLogsEnabled(context, true)
-        SessionPrefs.retireStandingGameDebugLogs(context)
-        assertFalse(SessionPrefs.gameDebugLogsEnabled(context))
-        SessionPrefs.setGameDebugLogsEnabled(context, true)
-        SessionPrefs.retireStandingGameDebugLogs(context)
-        assertTrue(SessionPrefs.gameDebugLogsEnabled(context))
-    }
-
     @Test fun theFrameLimitIsRememberedPerGame() {
         val game = listOf("--app", "2201486956", "--dir", "/x", "--", "/x/a.exe")
         SessionPrefs.setGameFpsLimit(context, NoSteamLaunch.PROTON_RUN, game, 30)

@@ -886,7 +886,7 @@
     <string name="setup_logs">Session logs</string>
     <string name="setup_logs_hint">Saved after each session</string>
     <string name="setup_game_debug_logs">Game debug logs</string>
-    <string name="setup_game_debug_logs_hint">Include Proton, Wine and graphics diagnostics in the next session, then turns itself off. Games run much slower while it is on.</string>
+    <string name="setup_game_debug_logs_hint">Include Proton, Wine and graphics diagnostics on the next game launch. Games can run much slower while it is on.</string>
     <string name="setup_game_debug_logs_restart">Restart this session to save game debug logs</string>
     <string name="setup_logging_update_failed">Couldn\'t update logging. Check the switch and try again.</string>
     <string name="setup_agent_commands">Debugging tools</string>
@@ -3625,4 +3625,32 @@
         <item quantity="one">%d file</item>
         <item quantity="other">%d files</item>
     </plurals>
+    <string name="advice_title">Before you play</string>
+    <string name="advice_body">These settings are on now and can make the game slow or keep it from running. It is best to change them, but the choice is yours.</string>
+    <string name="advice_clear">All set. Nothing here slows the game down now.</string>
+    <string name="advice_slow">Can be slow</string>
+    <string name="advice_incompatible">Can be incompatible</string>
+    <string name="advice_start">Play</string>
+    <string name="advice_start_anyway">Continue as is</string>
+    <string name="advice_never">Do not warn about these again</string>
+    <string name="advice_turn_off">Turn off</string>
+    <string name="advice_turn_on">Turn on</string>
+    <string name="advice_remove">Remove</string>
+    <string name="advice_use_recommended">Use recommended</string>
+    <string name="advice_open_settings">Open</string>
+    <string name="advice_debug_logs">Game debug logs are on</string>
+    <string name="advice_debug_logs_detail">They write all the time and can bring a game down to a few frames per second. Keep them on only to report a problem.</string>
+    <string name="advice_debug_variables">Debug variables in the profile</string>
+    <string name="advice_debug_variables_detail">This profile sets variables such as WINEDEBUG or PROTON_LOG, or turns off the shader cache.</string>
+    <string name="advice_fex_slow_detail">This FEX preset favors stability over speed. Keep it if the game only runs this way.</string>
+    <string name="advice_fex_breaking_detail">This FEX preset skips checks some games need, and those can crash or not open.</string>
+    <string name="advice_sync">Fast synchronization is off</string>
+    <string name="advice_sync_detail">Games wait on wineserver for every thread. The recommended choice is droiddeck-ntsync.</string>
+    <string name="advice_seccomp_detail">Fixes errors on some kernels, but slows down file access and system calls.</string>
+    <string name="advice_fast_path">proot fast path is off</string>
+    <string name="advice_fast_path_detail">File lookups are slower and the game can stutter.</string>
+    <string name="advice_power_saver">Battery saver is on</string>
+    <string name="advice_power_saver_detail">Android lowers the processor speed while it is on.</string>
+    <string name="advice_heat">The device is too hot</string>
+    <string name="advice_heat_detail">Android is limiting its speed. Let it cool down, off the charger, before playing.</string>
 </resources>

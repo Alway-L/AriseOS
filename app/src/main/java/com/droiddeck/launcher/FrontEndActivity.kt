@@ -481,6 +481,8 @@ class FrontEndActivity : ComponentActivity() {
     private var gameStorage by mutableStateOf("")
     private var slowUsb by mutableStateOf<com.droiddeck.launcher.session.UsbLink.SlowDrive?>(null)
     private var usbScan = 0
+    private var advisedStart by mutableStateOf<Intent?>(null)
+    private var launchAdvice by mutableStateOf<List<com.droiddeck.launcher.session.LaunchAdvice.Item>>(emptyList())
     private var slowUsbNever by mutableStateOf(false)
 
     private fun showSlowUsb(drive: com.droiddeck.launcher.session.UsbLink.SlowDrive?) {
@@ -989,7 +991,6 @@ class FrontEndActivity : ComponentActivity() {
         java.io.File(filesDir, "kali").takeIf { it.exists() }?.let { leftover ->
             Thread({ com.droiddeck.launcher.core.FileUtils.delete(leftover) }, "kali-cleanup").apply { isDaemon = true; start() }
         }
-        if (!SessionState.running) SessionPrefs.retireStandingGameDebugLogs(this)
         if (savedInstanceState == null) readIntegrationIntent(intent)
         readGameIntent(intent)
         gameSyncFolder = GameFileSync.folder(this)
@@ -1034,6 +1035,22 @@ class FrontEndActivity : ComponentActivity() {
                         showSlowUsb(null)
                         checkUsbLink()
                     }
+                }
+                advisedStart?.let { next ->
+                    com.droiddeck.launcher.ui.LaunchAdviceDialog(
+                        launchAdvice,
+                        onFix = { item ->
+                            runCatching { item.fix?.invoke(this) }.onFailure { Log.w(TAG, "launch advice ${item.id}", it) }
+                            launchAdvice = com.droiddeck.launcher.session.LaunchAdvice.due(this, com.droiddeck.launcher.session.LaunchAdvice.scope(next))
+                            refresh()
+                        },
+                        onStart = { ignore ->
+                            if (ignore) com.droiddeck.launcher.session.LaunchAdvice.ignore(this, launchAdvice)
+                            advisedStart = null
+                            if (!SessionState.running) startActivity(next)
+                        },
+                        onDismiss = { advisedStart = null },
+                    )
                 }
                 val page: (@Composable () -> Unit)? = when {
                     showPerformance -> { { PerformanceHost() } }
@@ -2635,6 +2652,12 @@ class FrontEndActivity : ComponentActivity() {
         }
         val warn = installed == null && !com.droiddeck.launcher.core.DeviceSupport.adreno()
         if (warn && available != null) { showNonAdreno = available; return false }
+        val advice = com.droiddeck.launcher.session.LaunchAdvice.due(this, com.droiddeck.launcher.session.LaunchAdvice.scope(intent))
+        if (advice.isNotEmpty()) {
+            launchAdvice = advice
+            advisedStart = intent
+            return true
+        }
         startActivity(intent)
         return true
     }
