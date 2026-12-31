@@ -26,8 +26,8 @@ object LaunchAdvice {
 
     class Item(
         val id: String, val title: Int, val detail: Int, val effect: Effect,
-        val action: Int = 0, val fix: ((Context) -> Unit)? = null,
-        val detailArgs: List<String> = emptyList(), val accept: ((Context) -> Unit)? = null,
+        val action: Int = 0, val detailArgs: List<String> = emptyList(), val accept: ((Context) -> Unit)? = null,
+        val fix: ((Context) -> Unit)? = null,
     )
 
     /** The profile a session intent starts with: the game's id, or empty for the Default profile. */
