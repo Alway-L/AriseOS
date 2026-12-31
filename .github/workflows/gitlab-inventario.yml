@@ -1,0 +1,55 @@
+name: Inventário do GitLab
+on:
+  push:
+    branches: [gitlab-inventario]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Listar projetos e releases
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error
+          api = "https://gitlab.com/api/v4/"
+          def get(path):
+              try:
+                  with urllib.request.urlopen(api + path, timeout=60) as r:
+                      return json.load(r), r.headers
+              except urllib.error.HTTPError as e:
+                  print("HTTP", e.code, path)
+                  return None, {}
+          def pages(path):
+              out, page = [], "1"
+              while page:
+                  data, h = get(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}")
+                  if not data:
+                      break
+                  out += data
+                  page = h.get("X-Next-Page", "")
+              return out
+          projects = pages("groups/droiddeck/projects?include_subgroups=true") or pages("users/droiddeck/projects")
+          result = []
+          for p in projects:
+              rel = pages(f"projects/{p['id']}/releases")
+              print("PROJECT", p["path_with_namespace"], p["id"], p["default_branch"], p["last_activity_at"], "releases", len(rel))
+              result.append({"project": p["path_with_namespace"], "id": p["id"], "branch": p["default_branch"], "releases": [
+                  {"tag": r["tag_name"], "at": r["released_at"],
+                   "links": [{"name": l["name"], "url": l["direct_asset_url"]} for l in r["assets"]["links"]]} for r in rel]})
+          json.dump(result, open("inventory.json", "w"), indent=1)
+          PY
+      - name: Catálogos
+        run: |
+          mkdir -p catalogs
+          for f in DroidDeck-Components/fex.json DroidDeck-Components/desktop.json DroidDeck-Components/steam-seed.json DroidDeck-Components/linuxfs-ubuntu.json DroidDeck-Components/components.json Drivers-CI/auto-drivers.json; do
+            code=$(curl -sL -o "catalogs/$(basename "$f")" -w '%{http_code}' "https://gitlab.com/droiddeck/${f%%/*}/-/raw/main/${f#*/}")
+            echo "$code $f"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventory
+          path: |
+            inventory.json
+            catalogs
