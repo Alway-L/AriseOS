@@ -47,9 +47,18 @@ jobs:
             code=$(curl -sL -o "catalogs/$(basename "$f")" -w '%{http_code}' "https://gitlab.com/droiddeck/${f%%/*}/-/raw/main/${f#*/}")
             echo "$code $f"
           done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: inventory
-          path: |
-            inventory.json
-            catalogs
+      - name: Mostrar o resultado
+        run: |
+          python3 - <<'PY'
+          import json, glob
+          for p in json.load(open("inventory.json")):
+              for r in p["releases"]:
+                  print("@@REL", p["project"], r["tag"], r["at"][:10], len(r["links"]))
+                  for l in r["links"][:40]:
+                      print("@@LINK", l["name"], l["url"])
+          for f in sorted(glob.glob("catalogs/*.json")):
+              t = open(f).read()
+              print("@@CAT", f, len(t))
+              for line in t.splitlines()[:250]:
+                  print("@@C", line)
+          PY
