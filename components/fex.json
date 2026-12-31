@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "category": "fex",
+  "release": "fex-2612-r34",
+  "name": "FEX for the x86-64 Steam client",
+  "version": "2612-r34",
+  "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r34/fex.tzst",
+  "sha256": "abc89b03e4a1fb2a8a62baa43828028d4e9dd95349a17cee5cb062b10f0c56f5",
+  "size": 4531934,
+  "file_size": 4531934,
+  "note": "FEX build a session uses, copied from DroidDeck.",
+  "fex": "FEX-2612.1",
+  "source": "06b01f0a2d6a5a6f502172c4fa7fa7ce8de10891",
+  "series": "2612.1-06b01f0a2",
+  "builds": [
+    {
+      "version": "2612-r34",
+      "release": "fex-2612-r34",
+      "fex": "FEX-2612.1",
+      "source": "06b01f0a2d6a5a6f502172c4fa7fa7ce8de10891",
+      "series": "2612.1-06b01f0a2",
+      "linux": {
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r34/fex.tzst",
+        "sha256": "abc89b03e4a1fb2a8a62baa43828028d4e9dd95349a17cee5cb062b10f0c56f5",
+        "size": 4531934
+      },
+      "windows": {
+        "file": "DD-FEXCore-2612.1-06b01f0a2.wcp",
+        "url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/fex-2612-r34/DD-FEXCore-2612.1-06b01f0a2.wcp",
+        "sha256": "f17dd4becb5edb6a4f1e910b8791d6c5729dc56c68d58c27714cb781b4145312",
+        "size": 1320147
+      }
+    }
+  ]
+}

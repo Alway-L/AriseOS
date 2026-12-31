@@ -1148,7 +1148,7 @@ class BundleTest(unittest.TestCase):
     def test_release_env_pins_a_components_bundle(self):
         env = self.release_env()
         self.assertEqual(set(env), {"SYNC_BUNDLE_REPO", "SYNC_BUNDLE_TAG", "SYNC_BUNDLE_ASSET", "SYNC_BUNDLE_SHA256"})
-        self.assertEqual(env["SYNC_BUNDLE_REPO"], "Droid-Deck/DroidDeck-Components")
+        self.assertEqual(env["SYNC_BUNDLE_REPO"], "Alway-L/AriseOS")
         self.assertEqual(env["SYNC_BUNDLE_TAG"], "droiddeck-esync-index")
         self.assertRegex(env["SYNC_BUNDLE_ASSET"], r"^bundle-[0-9]{8}-[0-9]{6}\.tzst$")
         self.assertRegex(env["SYNC_BUNDLE_SHA256"], r"^[0-9a-f]{64}$")

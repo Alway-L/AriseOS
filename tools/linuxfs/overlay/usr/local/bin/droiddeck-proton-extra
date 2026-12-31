@@ -13,8 +13,9 @@ RELEASES = "https://api.github.com/repos/%s/releases"
 SOURCES = {
     "ge": ("GloriousEggroll/proton-ge-custom", re.compile(r"aarch64\.tar\.(gz|xz)$")),
     "cachyos": ("CachyOS/proton-cachyos", re.compile(r"arm64\.tar\.(gz|xz)$")),
-    "droiddeck": ("Droid-Deck/DroidDeck-Proton", re.compile(r"aarch64\.tar\.(gz|xz)$")),
+    "droiddeck": (None, re.compile(r"aarch64\.tar\.(gz|xz)$")),
 }
+DROIDDECK_RELEASES = "https://raw.githubusercontent.com/Alway-L/AriseOS/main/components/proton.json"
 USER_AGENT = "droiddeck-proton-extra"
 NEED_BYTES = 4 * 1024 * 1024 * 1024
 
@@ -30,10 +31,14 @@ def fetch_json(url):
         return json.load(r)
 
 
+def releases(repo):
+    return fetch_json(RELEASES % repo + "?per_page=15" if repo else DROIDDECK_RELEASES)
+
+
 def pick_asset(source):
     """(release tag, asset url, sha512 url or None) for the newest full release with an ARM64 build."""
     repo, pattern = SOURCES[source]
-    for release in fetch_json(RELEASES % repo + "?per_page=15"):
+    for release in releases(repo):
         if release.get("draft") or release.get("prerelease"):
             continue
         assets = {a["name"]: a["browser_download_url"] for a in release.get("assets", ())}
@@ -47,7 +52,10 @@ def pick_asset(source):
 
 def release_asset(source, tag):
     repo, pattern = SOURCES[source]
-    release = fetch_json(RELEASES % repo + "/tags/" + tag)
+    if repo:
+        release = fetch_json(RELEASES % repo + "/tags/" + tag)
+    else:
+        release = next((r for r in releases(repo) if r["tag_name"] == tag), {})
     assets = {a["name"]: a["browser_download_url"] for a in release.get("assets", ())}
     for name in sorted(assets):
         if pattern.search(name):

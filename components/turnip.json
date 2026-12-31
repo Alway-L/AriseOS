@@ -1,0 +1,15 @@
+[
+  {
+    "tag_name": "DD-Turnip-v1.9.0",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "name": "DD-Turnip-v1.9.0.zip",
+        "size": 6020136,
+        "digest": "sha256:842cd6b9b3a3325d18cb6e78fdef012253fded2be420b121c41df84d5eb85e90",
+        "browser_download_url": "https://github.com/Alway-L/AriseOS/releases/download/DD-Turnip-v1.9.0/DD-Turnip-v1.9.0.zip"
+      }
+    ]
+  }
+]

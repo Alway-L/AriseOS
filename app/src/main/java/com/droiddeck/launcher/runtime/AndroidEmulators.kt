@@ -37,9 +37,6 @@ object AndroidEmulators {
             listOf("me.magnum.melonds", "me.magnum.melonds.nightly"), notPhone),
         Extra("vita3k", "Vita3K", "PS Vita", "Vita3K/Vita3K-Android", R.drawable.app_vita3k, apk, anyTag,
             listOf("org.vita3k.emulator"), notPhone),
-        // Eden left GitHub after Nintendo's DMCA notices, so it is fetched from its own site.
-        Extra("eden", "Eden", "Switch", "", R.drawable.app_eden, apk, anyTag,
-            listOf("dev.eden.eden_emulator", "dev.legacy.eden_emulator"), page = "https://eden-emu.dev/"),
         Extra("moonlight", "Moonlight", "PC streaming", "moonlight-stream/moonlight-android", R.drawable.app_moonlight, apk, anyTag,
             listOf("com.limelight", "com.limelight.root"), notPhone),
         Extra("chiaki", "chiaki-ng", "PS4/PS5 Remote Play", "streetpea/chiaki-ng", R.drawable.app_chiaki, apk, anyTag,

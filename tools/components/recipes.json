@@ -9,6 +9,7 @@
       "tools/linuxfs/licenses",
       "tools/linuxfs/uruntime.env",
       "tools/gamescope/release.env",
+      "tools/gamescope/gamescope.tzst",
       "tools/wlroots/release.env",
       "tools/mangoapp",
       "tools/msitools",

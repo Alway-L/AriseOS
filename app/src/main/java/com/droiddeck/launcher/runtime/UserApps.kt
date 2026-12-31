@@ -377,7 +377,7 @@ object UserApps {
     private fun latestArchive(context: Context, repo: String, pattern: Regex, previews: Boolean = false, tag: Regex? = null): Release? {
         val body = Downloader.downloadString("https://api.github.com/repos/$repo/releases?per_page=100") ?: return null
         val releases = runCatching { JSONArray(body) }.getOrNull() ?: return null
-        // The newest by publication, not the first listed: GitHub's order put AriseOS's Orchid build b10 after b9..b5.
+        // The newest by publication, not the first listed: GitHub may list b10 after b9..b5.
         var best: Release? = null
         for (i in 0 until releases.length()) {
             val r = releases.getJSONObject(i)
@@ -488,15 +488,14 @@ object UserApps {
     }
 
     /**
-     * The newest release for this app. Orchid, Lichii and Lichii Frizti all come from AriseOS's own repo, so the
-     * newest AppImage there may belong to another emulator: an update had put Orchid in Lichii Frizti's place.
-     * Apps from AriseOS's emulator list are matched by their own asset and tag, as when they were installed.
+     * The newest release for this app. Apps from AriseOS's emulator list are matched by their own asset and tag,
+     * as when they were installed.
      */
     private fun latestFor(context: Context, app: App, repo: String): Pair<Release?, String?> {
         val s = ExtraEmulators.all.firstOrNull { ExtraEmulators.installed(listOf(app), it) != null }?.source
             as? Source.GitHubAppImage
         if (s == null) {
-            // Lichii and Lichii Frizti left AriseOS's list; any AppImage in its repo would be another emulator.
+            // AriseOS's releases no longer hold emulators; what is installed from there stays as it is.
             if (repo.equals("Alway-L/AriseOS", ignoreCase = true)) return null to context.getString(R.string.user_apps_update_failed)
             return latestRelease(context, repo)
         }
@@ -507,21 +506,10 @@ object UserApps {
 
     fun update(context: Context, app: App, release: Release, onProgress: (String, Int) -> Unit): String? {
         val repo = app.repo ?: return context.getString(R.string.user_apps_update_failed)
-        val renamed = ExtraEmulators.all.firstOrNull { extra ->
-            extra.formerNames.any { app.name.equals(it, ignoreCase = true) } && ExtraEmulators.installed(listOf(app), extra) != null
-        }
-        val meta = githubMeta(repo, release) + (renamed?.let { mapOf("name" to it.name) } ?: emptyMap())
+        val meta = githubMeta(repo, release)
         val id = app.key.substringAfter(':')
         return withDownload(context, release, onProgress) { file ->
             AppImageManager.replace(context, id, file, meta) { onProgress(it, -1) }
-        }.also { error ->
-            if (error == null && renamed != null) {
-                runCatching {
-                    context.resources.openRawResource(renamed.iconRes).use { input ->
-                        File(AppImageManager.dir(context, id), "icon.png").outputStream().use { input.copyTo(it) }
-                    }
-                }
-            }
         }
     }
 

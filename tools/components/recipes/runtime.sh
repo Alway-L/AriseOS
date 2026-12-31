@@ -12,11 +12,9 @@ for f in tools/linuxfs/overlay/usr/bin/* tools/linuxfs/overlay/usr/bin/steamos-p
 done
 if [ -f tools/gamescope/release.env ]; then
   . tools/gamescope/release.env
-  curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o gamescope.tzst "https://github.com/${GAMESCOPE_REPO:-${GITHUB_REPOSITORY}}/releases/download/${GAMESCOPE_TAG}/gamescope.tzst"
-  echo "${GAMESCOPE_SHA256}  gamescope.tzst" | sha256sum -c -
-  tar --use-compress-program=unzstd -xf gamescope.tzst -C "$D"
+  echo "${GAMESCOPE_SHA256}  tools/gamescope/gamescope.tzst" | sha256sum -c -
+  tar --use-compress-program=unzstd -xf tools/gamescope/gamescope.tzst -C "$D"
   test -f "$D/usr/local/bin/gamescope"
-  rm gamescope.tzst
 fi
 . tools/linuxfs/uruntime.env
 curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o uruntime "https://github.com/VHSgunzo/uruntime/releases/download/${URUNTIME_VERSION}/${URUNTIME_ASSET}"
@@ -55,25 +53,13 @@ tools/pipewire/assemble.sh pw-pkgs "$D/usr/local/lib/droiddeck-pipewire.tzst"
 rm -rf pw-pkgs
 ls -l "$D/usr/local/lib/droiddeck-pipewire.tzst"
 T="$D/usr/local/lib/droiddeck-msitools"
-mkdir -p "$T" msi-pkgs
-grep -v '^#' tools/msitools/packages.txt | while read -r sum url; do
-  [ -n "$url" ] || continue
-  curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o msi-pkgs/pkg.tar.xz "$url"
-  echo "$sum  msi-pkgs/pkg.tar.xz" | sha256sum -c -
-  tar -xJf msi-pkgs/pkg.tar.xz -C msi-pkgs
-  rm msi-pkgs/pkg.tar.xz
-done
-install -m644 msi-pkgs/usr/bin/msiinfo "$T/msiinfo"
-install -m644 msi-pkgs/usr/bin/cabextract "$T/cabextract"
-install -m644 msi-pkgs/usr/lib/7zip/7z "$T/7z"
-install -m644 msi-pkgs/usr/lib/7zip/7z.so "$T/7z.so"
-for so in libmsi-1.0.so.0 libgsf-1.so.114 libgcab-1.0.so.0; do
-  cp -L "msi-pkgs/usr/lib/$so" "$T/$so"
-done
+mkdir -p "$T"
+(cd tools/msitools && sha256sum -c msitools.sha256)
+tar --use-compress-program=unzstd -xf tools/msitools/msitools.tzst -C "$T"
+chmod 644 "$T"/*
 for f in NOTICE GPL-2 GPL-3 LGPL-2.1 7zip-License 7zip-unRarLicense; do
   install -Dm644 "tools/msitools/licenses/$f" "$D/usr/local/share/licenses/droiddeck-msitools/$f"
 done
-rm -rf msi-pkgs
 ls -l "$T"
 install -Dm644 tools/linuxfs/desktop/droiddeck-desktop "$D/usr/local/bin/droiddeck-desktop"
 install -Dm644 tools/linuxfs/desktop/droiddeck-gpu "$D/usr/local/bin/droiddeck-gpu"

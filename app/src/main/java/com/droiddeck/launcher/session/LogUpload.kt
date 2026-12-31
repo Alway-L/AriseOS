@@ -191,32 +191,8 @@ object LogUpload {
         json.put("gpu", JSONObject()
             .put("model", read("/sys/class/kgsl/kgsl-3d0/gpu_model") ?: "")
             .put("max_mhz", read("/sys/class/kgsl/kgsl-3d0/max_gpuclk")?.toLongOrNull()?.div(1_000_000) ?: 0))
-        emulatorSettings(zip)?.let { (name, settings) -> json.put("emulator", name).put("emulator_settings", settings) }
         return json
     }
-
-    private val SETTING_KEYS = listOf(
-        "memory_layout_mode", "resolution_setup", "backend", "cpu_backend", "cpu_accuracy", "gpu_accuracy",
-        "use_asynchronous_shaders", "vsync_mode", "use_disk_shader_cache", "scaling_filter", "anti_aliasing",
-        "use_speed_limit", "speed_limit", "use_docked_mode", "renderer_backend",
-    )
-
-    private fun emulatorSettings(zip: File): Pair<String, JSONObject>? = runCatching {
-        ZipFile(zip).use { z ->
-            val entry = z.entries().asSequence().firstOrNull { it.name.startsWith("emulators/eden/") && it.name.endsWith("qt-config.ini") }
-                ?: z.entries().asSequence().firstOrNull { it.name.startsWith("emulators/") && it.name.endsWith("qt-config.ini") }
-                ?: return null
-            val settings = JSONObject()
-            z.getInputStream(entry).bufferedReader().useLines { lines ->
-                lines.forEach { line ->
-                    val key = line.substringBefore('=').substringAfterLast('\\')
-                    if (!line.contains("\\default=") && key in SETTING_KEYS) settings.put(key, line.substringAfter('='))
-                }
-            }
-            val name = if (entry.name.contains("/eden/")) "kanario" else entry.name.removePrefix("emulators/").substringBefore('/')
-            name to settings
-        }
-    }.getOrNull()
 
     private fun read(path: String): String? = runCatching { File(path).readText().trim().lineSequence().first().trim() }.getOrNull()?.takeIf { it.isNotEmpty() }
 

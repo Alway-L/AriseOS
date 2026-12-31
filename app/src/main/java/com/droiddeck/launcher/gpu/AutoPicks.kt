@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object AutoPicks {
-    const val URL = "https://raw.githubusercontent.com/Droid-Deck/Drivers-CI/main/auto-drivers.json"
+    const val URL = "https://raw.githubusercontent.com/Alway-L/AriseOS/main/components/auto-drivers.json"
     const val SCHEMA = 1
     const val NEWEST_DD_TURNIP = DriverPairs.DD_TURNIP
 

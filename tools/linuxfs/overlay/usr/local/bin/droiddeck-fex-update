@@ -1,7 +1,7 @@
 #!/bin/bash
-FEX_TAG=fex-2610-r5
-FEX_SHA256=0fc1ca2ba13817ad70d1ea157119a75c9c02446b57d166e6d676cce0807c19c4
-FEX_URL=https://github.com/Droid-Deck/DroidDeck-Components/releases/download/$FEX_TAG/fex.tzst
+FEX_TAG=fex-2612-r34
+FEX_SHA256=abc89b03e4a1fb2a8a62baa43828028d4e9dd95349a17cee5cb062b10f0c56f5
+FEX_URL=https://github.com/Alway-L/AriseOS/releases/download/$FEX_TAG/fex.tzst
 
 # Whether every program in the FEX tree at $1 finds its libraries (r4 did not without libxxhash).
 fex_loads() {
@@ -54,7 +54,7 @@ fex_install() {
   return 1
 }
 
-# The build DroidDeck-Components' fex.json names (the app passes it as BL_FEX_*) comes first, then a working
+# The build AriseOS's components/fex.json names (the app passes it as BL_FEX_*) comes first, then a working
 # installed one, then FEX_TAG above. Sets FEX_NOW and FEX_FROM.
 fex_ready() {
   local have ok=

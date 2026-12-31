@@ -27,10 +27,12 @@ object TurnipReleases {
 
     private class Kind(val linux: Boolean, val label: String, val pair: String, val bundle: Boolean = false)
 
-    private class Source(val label: String, val repo: String, val classify: (name: String, tag: String) -> Kind?)
+    private class Source(val label: String, val releases: String, val classify: (name: String, tag: String) -> Kind?)
+
+    private fun github(repo: String) = "https://api.github.com/repos/$repo/releases?per_page=15"
 
     private val SOURCES = listOf(
-        Source("Banners-Turnip", "The412Banner/Banners-Turnip") { name, tag ->
+        Source("Banners-Turnip", github("The412Banner/Banners-Turnip")) { name, tag ->
             val prefix = "Turnip-$tag"
             if (!name.startsWith(prefix) || !name.endsWith(".zip")) return@Source null
             var variant = name.removePrefix(prefix).removeSuffix(".zip")
@@ -46,13 +48,13 @@ object TurnipReleases {
             }
             Kind(linux, label, "banner" + variant.lowercase())
         },
-        Source("WinNative", "WinNative-Emu/Drivers") { name, _ ->
+        Source("WinNative", github("WinNative-Emu/Drivers")) { name, _ ->
             val m = Regex("""^WN-(Linux-)?Turnip-[^-]+-([a-z]+)_(\w+)\.zip$""").find(name) ?: return@Source null
             val flavour = when (m.groupValues[2]) { "b" -> "Balanced"; "p" -> "Performance"; else -> m.groupValues[2] }
             val gpus = if (m.groupValues[3] == "Axxx") "all Adreno" else m.groupValues[3]
             Kind(m.groupValues[1].isNotEmpty(), "$gpus · $flavour", "wn-" + m.groupValues[2])
         },
-        Source("DroidDeck", "Droid-Deck/Drivers-CI") { name, tag ->
+        Source("DroidDeck", "https://raw.githubusercontent.com/Alway-L/AriseOS/main/components/turnip.json") { name, tag ->
             if (!Regex("""^DD-Turnip-v\d+\.\d+\.\d+\.zip$""").matches(name)) return@Source null
             Kind(false, "Android + Linux · all Adreno", DriverPairs.ddTurnip(tag), bundle = true)
         },
@@ -73,7 +75,7 @@ object TurnipReleases {
         var lastError: Exception? = null
         for (src in SOURCES) {
             try {
-                val releases = JSONArray(get(context, "https://api.github.com/repos/${src.repo}/releases?per_page=15"))
+                val releases = JSONArray(get(context, src.releases))
                 val seen = HashSet<String>()
                 var newest: String? = null
                 for (i in 0 until releases.length()) {

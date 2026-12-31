@@ -50,7 +50,7 @@ object SessionLogShare {
         val logs = LinuxRuntime.logDir(context)
         val stores = recent(File(logs, STORES_DIR))
         val tools = recent(File(logs, SessionPaths.TOOLS_DIR))
-        val battleNet = battleNetLogs(context) + emulatorLogs(context)
+        val battleNet = battleNetLogs(context)
         val total = (files + live + stores + tools + battleNet.map { it.second }).sumOf { shareSize(it) }.coerceAtLeast(1L)
         var done = 0L
         var shown = -1
@@ -189,19 +189,6 @@ object SessionLogShare {
                 appendLine("${fmt.format(java.util.Date(e.timestamp))}  ${e.processName}  $reason  status=${e.status}  " +
                     "importance=${e.importance}  pss=${e.pss / 1024} MiB  rss=${e.rss / 1024} MiB  ${e.description ?: ""}")
             }
-        }
-    }
-
-    /** AriseOS: the Eden-family Switch emulators' own logs and settings (Eglantine, Lichii, Orchid). */
-    private fun emulatorLogs(context: Context): List<Pair<String, File>> {
-        val home = File(LinuxRuntime.rootDir(context), "root")
-        val since = System.currentTimeMillis() - RECENT_DAYS * 86_400_000L
-        return listOf("eden", "eglantine").flatMap { dir ->
-            // No size cap here: a long emulator session writes more than 8 MiB, and addEntry trims it.
-            val logs = File(home, ".local/share/$dir/log").listFiles { f -> f.isFile && f.lastModified() >= since }
-                .orEmpty().sortedByDescending { it.lastModified() }.take(3).map { "emulators/$dir/${it.name}" to it }
-            val config = File(home, ".config/$dir/qt-config.ini").takeIf { it.isFile }?.let { listOf("emulators/$dir/qt-config.ini" to it) }.orEmpty()
-            logs + config
         }
     }
 

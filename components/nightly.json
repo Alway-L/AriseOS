@@ -1,0 +1,41 @@
+{
+  "tag_name": "linux-nightly",
+  "assets": [
+    {
+      "name": "DD-dxvk-arm64ec-3.2.1+14-nightly.wcp",
+      "size": 11042406,
+      "digest": "sha256:9f565a6bb76af80414a152191ebdc20387139f66145084a420dc4e5d02b62b13",
+      "browser_download_url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/linux-nightly/DD-dxvk-arm64ec-3.2.1+14-nightly.wcp"
+    },
+    {
+      "name": "DD-dxvk-gplasync-3.2.1+14-nightly.wcp",
+      "size": 10195117,
+      "digest": "sha256:d964afd69819e9cfce05bdc758cffe5abe381354d1fd0bcc00334b4fbad3494e",
+      "browser_download_url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/linux-nightly/DD-dxvk-gplasync-3.2.1+14-nightly.wcp"
+    },
+    {
+      "name": "DD-FEXCore-2612+78-nightly.wcp",
+      "size": 1307899,
+      "digest": "sha256:a5d10bdc457421d85b72120ec0fefceecf63c2b6deea3ee36e57af3492d3154a",
+      "browser_download_url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/linux-nightly/DD-FEXCore-2612+78-nightly.wcp"
+    },
+    {
+      "name": "DD-vkd3d-proton-3.2+2-nightly.wcp",
+      "size": 3299267,
+      "digest": "sha256:1de768ed4eaf39746b663236a069b8bd4ef17d0a82701aec4de05d74cb6c1ab9",
+      "browser_download_url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/linux-nightly/DD-vkd3d-proton-3.2+2-nightly.wcp"
+    },
+    {
+      "name": "DD-dxvk-3.2.1+14-nightly.wcp",
+      "size": 10196729,
+      "digest": "sha256:0a1cb61854ef11d05dd408004bea9a500e0caa8b17fbed1bd5b48e5fefa173b6",
+      "browser_download_url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/linux-nightly/DD-dxvk-3.2.1+14-nightly.wcp"
+    },
+    {
+      "name": "DD-vkd3d-proton-arm64ec-3.2+2-nightly.wcp",
+      "size": 4392485,
+      "digest": "sha256:86029c2799d8f039fcaf1205a79ec20345ea32cdd10c7d8d1656bae1d4f39f83",
+      "browser_download_url": "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/linux-nightly/DD-vkd3d-proton-arm64ec-3.2+2-nightly.wcp"
+    }
+  ]
+}

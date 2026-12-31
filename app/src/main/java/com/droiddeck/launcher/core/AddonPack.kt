@@ -14,9 +14,8 @@ import java.io.File
 import java.io.FileInputStream
 
 /**
- * A pack built by CI alongside this APK (tools/packs). Main and release builds publish it to
- * DroidDeck-Components under a content-addressed tag; a PR test build attaches packs that are not there
- * yet to its pr-N release on DroidDeck-CI. The APK pins the pack's SHA-256, so only the bytes this build
+ * A pack built by CI alongside this APK (tools/packs) and published to AriseOS's releases under a
+ * content-addressed tag. The APK pins the pack's SHA-256, so only the bytes this build
  * was made with install, whichever host serves them.
  */
 internal class AddonPack(
@@ -37,11 +36,8 @@ internal class AddonPack(
 
     val available: Boolean get() = sha256.isNotEmpty()
     private val tag get() = "pack-$name-${sha256.take(16)}"
-    private val urls get() = listOfNotNull(
+    private val urls get() = listOf(
         "https://github.com/$REPO/releases/download/$tag/$name.tar.zst",
-        // AriseOS publishes the packs its own builds changed (e.g. proot) under the same content-addressed tag.
-        "https://github.com/$ARISE_REPO/releases/download/$tag/$name.tar.zst",
-        BuildConfig.PR_NUMBER.takeIf { it > 0 }?.let { "https://github.com/$PR_REPO/releases/download/pr-$it/$tag.tar.zst" },
     )
 
     private fun root(context: Context) = File(context.filesDir, "addons/$name")
@@ -142,9 +138,7 @@ internal class AddonPack(
 
     companion object {
         private const val TAG = "AddonPack"
-        private const val REPO = "Droid-Deck/DroidDeck-Components"
-        private const val PR_REPO = "Droid-Deck/DroidDeck-CI"
-        private const val ARISE_REPO = "Alway-L/AriseOS"
+        private const val REPO = "Alway-L/AriseOS"
         const val COMPLETE = ".complete"
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

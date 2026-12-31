@@ -9,7 +9,6 @@
         <package android:name="me.magnum.melonds" />
         <package android:name="me.magnum.melonds.nightly" />
         <package android:name="org.vita3k.emulator" />
-        <package android:name="dev.eden.eden_emulator" />
         <package android:name="dev.legacy.eden_emulator" />
         <package android:name="com.limelight" />
         <package android:name="com.limelight.root" />

@@ -33,10 +33,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 object EsyncPacks {
     private const val TAG = "DroidDeckSync"
-    const val REPO = "Droid-Deck/DroidDeck-Components"
+    const val REPO = "Alway-L/AriseOS"
     const val INDEX_URL = "https://github.com/$REPO/releases/download/droiddeck-esync-index/index.json"
     const val SIG_URL = "$INDEX_URL.sig"
-    const val ASSET_PREFIX = "https://github.com/$REPO/releases/download/droiddeck-esync-"
+    /** As the signed index writes it; DownloadSource.moved leads there. */
+    const val ASSET_PREFIX = "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/droiddeck-esync-"
     const val PUBLIC_KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEFyqZQAMh3g3nsEGLU+kBGVPBEkXrDv5F3kPtuQ+FV1DkTCGmYUQ1LS9wJtHGt0Ht4wToHGGEp9yzDibYZ4/zhg=="
     const val NTDLL = "files/lib/wine/aarch64-unix/ntdll.so"
     const val WINESERVER = "files/bin-arm64/wineserver"

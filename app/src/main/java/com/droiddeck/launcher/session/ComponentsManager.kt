@@ -27,6 +27,7 @@ object ComponentsManager {
     private const val NIGHTLIES = "The412Banner/Nightlies"
     private const val DD_COMPONENTS = "Droid-Deck/DroidDeck-Components"
     internal const val DD_NIGHTLY = "linux-nightly"
+    private const val NIGHTLY_CATALOG = "https://raw.githubusercontent.com/Alway-L/AriseOS/main/components/nightly.json"
     private val RELEASES = linkedMapOf(
         "FexCore-Linux" to "fex",
         "Dxvk-Linux" to "dxvk",
@@ -946,7 +947,9 @@ object ComponentsManager {
         if (!force) return Catalog(emptyList(), 0)
         val items = JSONArray()
         for ((repo, tag) in SOURCES) {
-            val body = Downloader.downloadString("https://api.github.com/repos/$repo/releases/tags/$tag") ?: continue
+            val body = Downloader.downloadString(
+                if (tag == DD_NIGHTLY) NIGHTLY_CATALOG else "https://api.github.com/repos/$repo/releases/tags/$tag",
+            ) ?: continue
             val assets = runCatching { JSONObject(body).optJSONArray("assets") }.getOrNull() ?: continue
             for (i in 0 until assets.length()) {
                 val a = assets.getJSONObject(i)

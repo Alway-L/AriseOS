@@ -130,7 +130,7 @@ public final class Downloader {
 
     /** A third-party mirror may only serve bytes that can be checked against a digest from a direct source. */
     static List<String> sources(String url, String expectedSha256) {
-        return expectedSha256 == null ? java.util.Collections.singletonList(url) : DownloadSource.INSTANCE.candidates(url);
+        return expectedSha256 == null ? java.util.Collections.singletonList(DownloadSource.INSTANCE.moved(url)) : DownloadSource.INSTANCE.candidates(url);
 
     }
 

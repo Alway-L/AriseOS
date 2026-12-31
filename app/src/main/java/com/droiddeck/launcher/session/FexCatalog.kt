@@ -8,13 +8,12 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * The FEX build DroidDeck-Components' fex.json names for x86 programs. A session uses the last copy read.
- * Components' build-fex.yml replaces the archive on its single `fex` release and records the build's version;
- * a release per build (fex-2610-r5) is still read.
+ * The FEX build components/fex.json names for x86 programs. A session uses the last copy read.
+ * Each build has its own release (fex-2612-r34).
  */
 object FexCatalog {
     private const val TAG = "FexCatalog"
-    const val CATALOG_URL = "https://raw.githubusercontent.com/Droid-Deck/DroidDeck-Components/main/fex.json"
+    const val CATALOG_URL = "https://raw.githubusercontent.com/Alway-L/AriseOS/main/components/fex.json"
     private const val RELEASES = "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/"
     private const val REFRESH_MS = 10 * 60 * 1000L
     private val TAG_FORMAT = Regex("""fex-\d+-r\d+""")

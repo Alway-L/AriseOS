@@ -215,8 +215,8 @@ cached() {
 
 if [[ -f "${repo_root}/tools/gamescope/release.env" ]]; then
     . "${repo_root}/tools/gamescope/release.env"
-    gamescope_archive=$(cached "${GAMESCOPE_SHA256}" gamescope.tzst \
-        bash -c 'gh release download "$0" -R "$1" -p gamescope.tzst -O "$out"' "${GAMESCOPE_TAG}" "${GAMESCOPE_REPO:-${github_repo}}")
+    gamescope_archive="${repo_root}/tools/gamescope/gamescope.tzst"
+    printf '%s  %s\n' "${GAMESCOPE_SHA256}" "${gamescope_archive}" | shasum -a 256 -c - >&2
     zstd -dc "${gamescope_archive}" | tar -xf - -C "${linuxfs_dir}"
     test -f "${linuxfs_dir}/usr/local/bin/gamescope"
 fi
@@ -252,20 +252,11 @@ elif [[ -d "${sync_assets}" ]]; then
     echo "No tools/droiddeck-esync/release.env: the APK bundles the droiddeck-esync packs already in ${sync_assets}." >&2
 fi
 
-msi_pkgs="${staging_dir}/msi-pkgs"
 msi_dir="${linuxfs_dir}/usr/local/lib/droiddeck-msitools"
-mkdir -p "${msi_pkgs}" "${msi_dir}"
-while read -r package_sha256 package_url; do
-    [[ -n "${package_url}" ]] || continue
-    package_archive=$(cached "${package_sha256}" "$(basename "${package_url}")" \
-        bash -c 'curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$out" "$0"' "${package_url}")
-    tar -xJf "${package_archive}" -C "${msi_pkgs}"
-done < <(grep -v '^#' "${repo_root}/tools/msitools/packages.txt")
-for tool in msiinfo cabextract; do install -m644 "${msi_pkgs}/usr/bin/${tool}" "${msi_dir}/${tool}"; done
-for tool in 7z 7z.so; do install -m644 "${msi_pkgs}/usr/lib/7zip/${tool}" "${msi_dir}/${tool}"; done
-for library in libmsi-1.0.so.0 libgsf-1.so.114 libgcab-1.0.so.0; do
-    cp -L "${msi_pkgs}/usr/lib/${library}" "${msi_dir}/${library}"
-done
+mkdir -p "${msi_dir}"
+(cd "${repo_root}/tools/msitools" && shasum -a 256 -c msitools.sha256) >&2
+zstd -dc "${repo_root}/tools/msitools/msitools.tzst" | tar -xf - -C "${msi_dir}"
+chmod 644 "${msi_dir}"/*
 mkdir -p "${linuxfs_dir}/usr/local/share/licenses/droiddeck-msitools"
 for license in NOTICE GPL-2 GPL-3 LGPL-2.1 7zip-License 7zip-unRarLicense; do
     install -m644 "${repo_root}/tools/msitools/licenses/${license}" \

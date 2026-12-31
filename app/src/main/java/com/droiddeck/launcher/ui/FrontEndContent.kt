@@ -549,7 +549,7 @@ private fun RemoveAppButton(app: UserApps.App, enabled: Boolean, onRemove: () ->
 
 /**
  * The new tag without the part it shares with the installed one, so it fits the button: a long tag such as
- * "orchid-arise-fz-frizti-v2-b3" wrapped onto a line the button cut off, and only "Update to" showed.
+ * "a-long-release-name-v2-b3" wrapped onto a line the button cut off, and only "Update to" showed.
  */
 internal fun shortTag(tag: String, installed: String?): String {
     if (installed.isNullOrEmpty() || installed == tag) return tag

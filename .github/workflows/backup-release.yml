@@ -1,5 +1,5 @@
 name: copy the newest release into the private backup
-# Runs in the private backup repository only: it takes the newest AriseOS APK and Kanario AppImage
+# Runs in the private backup repository only: it takes the newest AriseOS APK
 # published by Alway-L/AriseOS, with the proot and comet packs the app downloads, and keeps them as one release here.
 on:
   workflow_dispatch:
@@ -13,15 +13,13 @@ jobs:
       SOURCE: Alway-L/AriseOS
       GH_TOKEN: ${{ github.token }}
     steps:
-    - name: Download the newest APK and Kanario build
+    - name: Download the newest APK
       run: |
         set -euo pipefail
         gh api "repos/$SOURCE/releases?per_page=100" > releases.json
         app=$(jq -r '[.[] | select(.tag_name | test("^v[0-9]"))] | sort_by(.published_at) | last | .tag_name' releases.json)
-        emu=$(jq -r '[.[] | select(.tag_name | test("^kanario-arise-b"))] | sort_by(.published_at) | last | .tag_name' releases.json)
         mkdir files
         gh release download "$app" --repo "$SOURCE" --dir files
-        gh release download "$emu" --repo "$SOURCE" --dir files
         for pack in pack-proot- pack-comet-; do
           tag=$(jq -r --arg p "^$pack" '[.[] | select(.tag_name | test($p))] | sort_by(.published_at) | last | .tag_name // empty' releases.json)
           [ -z "$tag" ] || gh release download "$tag" --repo "$SOURCE" --dir "files/$tag"
@@ -30,12 +28,11 @@ jobs:
         find files -mindepth 1 -type d -empty -delete
         ls -la files
         echo "APP=$app" >> "$GITHUB_ENV"
-        echo "EMU=$emu" >> "$GITHUB_ENV"
     - name: Publish them here
       run: |
         set -euo pipefail
-        tag="backup-$APP-$EMU"
+        tag="backup-$APP"
         gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
         gh release create "$tag" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-          --title "AriseOS $APP + $EMU" \
-          --notes "Copia de seguranca dos arquivos publicados em $SOURCE: $APP, $EMU e os pacotes proot e comet."
+          --title "AriseOS $APP" \
+          --notes "Copia de seguranca dos arquivos publicados em $SOURCE: $APP e os pacotes proot e comet."

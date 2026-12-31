@@ -435,7 +435,7 @@ class EsyncPacksTest {
             sig = sign(index, pair)
             File(cache, "state.json").delete()
             assertEquals(0, EsyncPacks.fetchWanted(context, root))
-            assertEquals(listOf(EsyncPacks.INDEX_URL, EsyncPacks.SIG_URL, "$base$own.tzst"), requested)
+            assertEquals(listOf(EsyncPacks.INDEX_URL, EsyncPacks.SIG_URL, com.droiddeck.launcher.core.DownloadSource.moved("$base$own.tzst")), requested)
             val failures = JSONObject(File(cache, "state.json").readText()).getJSONObject("packFailures")
             assertEquals(listOf(own), failures.keys().asSequence().toList())
             assertTrue(File(store, "packs").listFiles().orEmpty().none { it.name == own })

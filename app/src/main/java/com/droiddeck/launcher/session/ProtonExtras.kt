@@ -23,7 +23,8 @@ object ProtonExtras {
     @Volatile
     private var replacing = false
 
-    class Tool(val id: String, val name: String, val prefix: String, val repo: String, val assetPattern: Regex)
+    class Tool(val id: String, val name: String, val prefix: String, val repo: String, val assetPattern: Regex,
+               val releases: String = RELEASES.format(repo))
 
     internal data class Asset(val tag: String, val name: String, val url: String, val sha512: String?, val size: Long,
                              val sha256: String? = null)
@@ -33,7 +34,8 @@ object ProtonExtras {
     val tools = listOf(
         Tool("ge", "GE-Proton", "GE-Proton", "GloriousEggroll/proton-ge-custom", Regex("aarch64\\.tar\\.(gz|xz)$")),
         Tool("cachyos", "proton-cachyos", "proton-cachyos", "CachyOS/proton-cachyos", Regex("arm64\\.tar\\.(gz|xz)$")),
-        Tool("droiddeck", "DroidDeck-Proton", "DroidDeck-Proton", "Droid-Deck/DroidDeck-Proton", Regex("aarch64\\.tar\\.(gz|xz)$")),
+        Tool("droiddeck", "DroidDeck-Proton", "DroidDeck-Proton", "Alway-L/AriseOS", Regex("aarch64\\.tar\\.(gz|xz)$"),
+            releases = "https://raw.githubusercontent.com/Alway-L/AriseOS/main/components/proton.json"),
     )
 
     private fun home(context: Context) = File(LinuxRuntime.rootDir(context), "root")
@@ -340,7 +342,7 @@ object ProtonExtras {
     }
 
     private fun findLatestAsset(tool: Tool): Asset? {
-        val releases = Downloader.downloadString(RELEASES.format(tool.repo)) ?: return null
+        val releases = Downloader.downloadString(tool.releases) ?: return null
         return try {
             pickAsset(tool, JSONArray(releases))
         } catch (e: Exception) {

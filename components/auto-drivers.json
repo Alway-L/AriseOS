@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "families": [
+        "A8XX",
+        "A7XX_LOW",
+        "A7XX",
+        "A6XX",
+        "ADRENO_UNKNOWN"
+      ],
+      "prefer": [
+        "dd-turnip"
+      ]
+    }
+  ]
+}

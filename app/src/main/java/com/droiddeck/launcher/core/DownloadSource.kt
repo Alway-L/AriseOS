@@ -25,7 +25,14 @@ object DownloadSource {
     private const val KEY_PROXY = "proxy"
     private const val KEY_FASTEST = "fastest"
 
-    private const val PROBE = "https://raw.githubusercontent.com/Droid-Deck/DroidDeck/main/README.md"
+    private const val PROBE = "https://raw.githubusercontent.com/Alway-L/AriseOS/main/README.md"
+    private const val OLD_RELEASES = "https://github.com/Droid-Deck/DroidDeck-Components/releases/download/"
+    private const val ARISE_RELEASES = "https://github.com/Alway-L/AriseOS/releases/download/"
+    private const val GITLAB_RELEASES = "https://gitlab.com/droiddeck/DroidDeck-Components/-/releases/"
+    private const val GITLAB_FILES = "https://gitlab.com/api/v4/projects/90847639/packages/generic/release-files/"
+    private val GITLAB_ONLY = setOf(
+        "system-libraries-v1", "component-snapshots-v1", "steamdeck-desktop-r1", "steam-proton-arm64-25502785", "linux-nightly",
+    )
     private const val PROBE_TIMEOUT_MS = 4_000
     private const val PROBE_COOLDOWN_MS = 30_000L
     private const val UA = "DroidDeck-Android"
@@ -40,9 +47,6 @@ object DownloadSource {
 
     private val CATALOGS = listOf(
         "https://raw.githubusercontent.com/Alway-L/AriseOS/",
-        "https://raw.githubusercontent.com/Droid-Deck/DroidDeck-CI/",
-        "https://raw.githubusercontent.com/Droid-Deck/DroidDeck-Components/",
-        "https://raw.githubusercontent.com/Droid-Deck/Drivers-CI/",
     )
 
     data class Mirror(val host: String, val api: Boolean)
@@ -130,7 +134,23 @@ object DownloadSource {
     /** Catalogs carry the digests everything else is checked against, so a mirror must never supply one. */
     fun isCatalog(url: String): Boolean = CATALOGS.any { url.startsWith(it) }
 
-    fun candidates(target: String): List<String> {
+    /**
+     * DroidDeck's GitHub account closed on 2026-12-28. Its addresses remain in signed indexes, in installed
+     * runtimes and in the catalogs, so they lead to AriseOS's copy; the vendor installers AriseOS may not
+     * republish come from DroidDeck's GitLab project.
+     */
+    fun moved(url: String): String {
+        if (!url.startsWith(OLD_RELEASES)) return url
+        val path = url.removePrefix(OLD_RELEASES)
+        val tag = path.substringBefore('/')
+        if (tag !in GITLAB_ONLY) return ARISE_RELEASES + path
+        val name = path.substringAfter('/')
+        return if (name.contains('+')) "$GITLAB_FILES$tag/${name.replace("+", "%2B")}"
+            else "$GITLAB_RELEASES$tag/downloads/$name"
+    }
+
+    fun candidates(url: String): List<String> {
+        val target = moved(url)
         // GitHub API metadata carries executable URLs and digests; never proxy it.
         if (isCatalog(target) || target.startsWith("https://api.github.com/")) return listOf(target)
         val prefs = prefs() ?: return listOf(target)
