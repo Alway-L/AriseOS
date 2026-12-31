@@ -62,6 +62,13 @@ object NoSteamLaunch {
         else -> null
     }
 
+    fun fpsLimitKey(program: String?, args: List<String>): String? = when (program) {
+        PROTON_RUN -> args.getOrNull(args.indexOf("--app") + 1)?.takeIf { args.contains("--app") }
+        EPIC -> "epic"
+        BATTLENET -> args.getOrNull(args.indexOf("launch") + 1)?.takeIf { args.contains("launch") }?.let { "battlenet-$it" }
+        else -> null
+    }
+
     val names = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     fun remember(command: Command) {

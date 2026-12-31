@@ -625,7 +625,7 @@
     <string name="driver_delete_in_use">Os ficheiros são removidos. Como está em utilização, o padrão passa a ser utilizado.</string>
     <string name="drawer_page_display">Ecrã</string>
     <string name="drawer_frame_limit">Limite de fotogramas</string>
-    <string name="drawer_frame_limit_note">Limita este jogo. O ecrã muda para uma taxa de atualização que o limite divida de forma exata, quando existe; outros limites podem parecer irregulares. Os jogos Steam utilizam o Limite de fotogramas do Steam no Menu de acesso rápido.</string>
+    <string name="drawer_frame_limit_note">Limita este jogo e fica guardado para ele. O ecrã muda para uma taxa de atualização que o limite divida de forma exata, quando existe; outros limites podem parecer irregulares. Os jogos Steam utilizam o Limite de fotogramas do Steam no Menu de acesso rápido.</string>
     <string name="drawer_page_effects">Efeitos</string>
     <string name="drawer_page_controls">Controlos</string>
     <string name="drawer_page_components">Componentes</string>
@@ -838,7 +838,7 @@
     <string name="setup_logs">Registos da sessão</string>
     <string name="setup_logs_hint">Guardados após cada sessão</string>
     <string name="setup_game_debug_logs">Registos de depuração dos jogos</string>
-    <string name="setup_game_debug_logs_hint">Inclui diagnósticos do Proton, do Wine e de gráficos no próximo arranque de um jogo. Pode reduzir o desempenho e ocupar mais armazenamento.</string>
+    <string name="setup_game_debug_logs_hint">Inclui diagnósticos do Proton, do Wine e de gráficos na próxima sessão e depois desliga-se sozinho. Os jogos ficam muito mais lentos enquanto estiver ligado.</string>
     <string name="setup_game_debug_logs_restart">Reinicie esta sessão para guardar os registos de depuração dos jogos</string>
     <string name="setup_logging_update_failed">Não foi possível atualizar os registos. Verifique o interruptor e tente novamente.</string>
     <string name="setup_agent_commands">Ferramentas de depuração</string>

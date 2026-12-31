@@ -625,7 +625,7 @@
     <string name="driver_delete_in_use">Os arquivos dele são removidos. Ele está em uso, então o padrão assume.</string>
     <string name="drawer_page_display">Tela</string>
     <string name="drawer_frame_limit">Limite de quadros</string>
-    <string name="drawer_frame_limit_note">Limita este jogo. A tela muda para uma taxa de atualização que o limite divida por igual, quando houver; outros limites podem parecer irregulares. Jogos da Steam usam o Limite de quadros da Steam no menu de Acesso rápido.</string>
+    <string name="drawer_frame_limit_note">Limita este jogo e fica salvo para ele. A tela muda para uma taxa de atualização que o limite divida por igual, quando houver; outros limites podem parecer irregulares. Jogos da Steam usam o Limite de quadros da Steam no menu de Acesso rápido.</string>
     <string name="drawer_page_effects">Efeitos</string>
     <string name="drawer_page_controls">Controles</string>
     <string name="drawer_page_components">Componentes</string>
@@ -838,7 +838,7 @@
     <string name="setup_logs">Logs da sessão</string>
     <string name="setup_logs_hint">Salvos após cada sessão</string>
     <string name="setup_game_debug_logs">Logs de depuração dos jogos</string>
-    <string name="setup_game_debug_logs_hint">Inclui diagnósticos do Proton, do Wine e de gráficos na próxima inicialização do jogo. Pode reduzir o desempenho e usar mais armazenamento.</string>
+    <string name="setup_game_debug_logs_hint">Inclui diagnósticos do Proton, do Wine e de gráficos na próxima sessão e depois desliga sozinho. Os jogos ficam muito mais lentos enquanto estiver ligado.</string>
     <string name="setup_game_debug_logs_restart">Reinicie esta sessão para salvar os logs de depuração dos jogos</string>
     <string name="setup_logging_update_failed">Não foi possível atualizar os logs. Verifique a chave e tente novamente.</string>
     <string name="setup_agent_commands">Ferramentas de depuração</string>

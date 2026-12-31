@@ -989,6 +989,7 @@ class FrontEndActivity : ComponentActivity() {
         java.io.File(filesDir, "kali").takeIf { it.exists() }?.let { leftover ->
             Thread({ com.droiddeck.launcher.core.FileUtils.delete(leftover) }, "kali-cleanup").apply { isDaemon = true; start() }
         }
+        if (!SessionState.running) SessionPrefs.retireStandingGameDebugLogs(this)
         if (savedInstanceState == null) readIntegrationIntent(intent)
         readGameIntent(intent)
         gameSyncFolder = GameFileSync.folder(this)

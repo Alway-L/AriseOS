@@ -647,7 +647,7 @@
     <string name="driver_delete_in_use">Its files are removed. It\'s in use, so the default takes over.</string>
     <string name="drawer_page_display">Display</string>
     <string name="drawer_frame_limit">Frame limit</string>
-    <string name="drawer_frame_limit_note">Caps this game. The display switches to a refresh rate the cap divides evenly when it has one; other caps can look uneven. Steam games use Steam\'s Frame Limit in the Quick Access menu.</string>
+    <string name="drawer_frame_limit_note">Caps this game and is remembered for it. The display switches to a refresh rate the cap divides evenly when it has one; other caps can look uneven. Steam games use Steam\'s Frame Limit in the Quick Access menu.</string>
     <string name="drawer_page_effects">Effects</string>
     <string name="drawer_page_controls">Controls</string>
     <string name="drawer_page_components">Components</string>
@@ -886,7 +886,7 @@
     <string name="setup_logs">Session logs</string>
     <string name="setup_logs_hint">Saved after each session</string>
     <string name="setup_game_debug_logs">Game debug logs</string>
-    <string name="setup_game_debug_logs_hint">Include Proton, Wine and graphics diagnostics on the next game launch. Can reduce performance and use more storage.</string>
+    <string name="setup_game_debug_logs_hint">Include Proton, Wine and graphics diagnostics in the next session, then turns itself off. Games run much slower while it is on.</string>
     <string name="setup_game_debug_logs_restart">Restart this session to save game debug logs</string>
     <string name="setup_logging_update_failed">Couldn\'t update logging. Check the switch and try again.</string>
     <string name="setup_agent_commands">Debugging tools</string>

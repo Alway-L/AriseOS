@@ -47,6 +47,27 @@ class GameEnvironmentStoreTest {
         assertFalse(JSONObject(guest.readText()).getBoolean(GameEnvironmentStore.GAME_DEBUG_LOGS))
     }
 
+    @Test fun standingGameDebugLogsAreRetiredOnce() {
+        val prefs = context.getSharedPreferences("session", Context.MODE_PRIVATE)
+        prefs.edit().remove("gameDebugLogsOneSession").commit()
+        SessionPrefs.setGameDebugLogsEnabled(context, true)
+        SessionPrefs.retireStandingGameDebugLogs(context)
+        assertFalse(SessionPrefs.gameDebugLogsEnabled(context))
+        SessionPrefs.setGameDebugLogsEnabled(context, true)
+        SessionPrefs.retireStandingGameDebugLogs(context)
+        assertTrue(SessionPrefs.gameDebugLogsEnabled(context))
+    }
+
+    @Test fun theFrameLimitIsRememberedPerGame() {
+        val game = listOf("--app", "2201486956", "--dir", "/x", "--", "/x/a.exe")
+        SessionPrefs.setGameFpsLimit(context, NoSteamLaunch.PROTON_RUN, game, 30)
+        assertEquals(30, SessionPrefs.gameFpsLimit(context, NoSteamLaunch.PROTON_RUN, game))
+        assertEquals(0, SessionPrefs.gameFpsLimit(context, NoSteamLaunch.PROTON_RUN, listOf("--app", "1")))
+        assertEquals(0, SessionPrefs.gameFpsLimit(context, null, emptyList()))
+        SessionPrefs.setGameFpsLimit(context, NoSteamLaunch.PROTON_RUN, game, 0)
+        assertEquals(0, SessionPrefs.gameFpsLimit(context, NoSteamLaunch.PROTON_RUN, game))
+    }
+
     @Test fun gameDebugLogsRequireSessionLogsAndPreserveCustomDiagnostics() {
         val config = GameEnvironment.Config(shared = mapOf("PROTON_LOG" to "0", "WINEDEBUG" to "+warn"))
         GameEnvironmentStore.save(context, config)

@@ -617,8 +617,8 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback {
         com.droiddeck.launcher.gpu.SteamVrHealth.begin(this, SessionState.sessionId)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (!SessionState.running) {
-            SessionState.fpsLimit = 0
-            fpsLimit = 0
+            SessionState.fpsLimit = SessionPrefs.gameFpsLimit(this, SessionState.program, SessionState.programArgs)
+            fpsLimit = SessionState.fpsLimit
         }
         applyOutputPacing()
         if (!SessionState.running) SessionState.followScreen = followChoice()
@@ -1268,6 +1268,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback {
             onFpsLimit = { fps ->
                 SessionState.fpsLimit = fps
                 fpsLimit = fps
+                SessionPrefs.setGameFpsLimit(this@SessionActivity, SessionState.program, SessionState.programArgs, fps)
                 applyOutputPacing()
             },
             onFrameGenPick = { mode ->

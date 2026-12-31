@@ -765,9 +765,16 @@ object SessionPrefs {
         )
     }
 
-    /** Extra Proton, Wine and graphics diagnostics for the next game launch; off unless chosen. */
+    /** Extra Proton, Wine and graphics diagnostics for one session; they slow games to a crawl. */
     fun gameDebugLogsEnabled(context: Context): Boolean =
         prefs(context).getBoolean("gameDebugLogsEnabled", false)
+
+    /** Turns off game debug logs left on by versions where they stayed on until switched off by hand. */
+    fun retireStandingGameDebugLogs(context: Context) {
+        val key = "gameDebugLogsOneSession"
+        if (prefs(context).getBoolean(key, false)) return
+        if (setGameDebugLogsEnabled(context, false)) prefs(context).edit().putBoolean(key, true).apply()
+    }
 
     fun setGameDebugLogsEnabled(context: Context, on: Boolean): Boolean = synchronized(GameEnvironmentStore) {
         setLogPreference(
@@ -1173,6 +1180,17 @@ object SessionPrefs {
      * launched without Steam. Mirroring still follows the glasses' refresh rate.
      */
     const val PIP_FPS = 30
+
+    private const val GAME_FPS_LIMIT = "gameFpsLimit."
+
+    /** The drawer's frame limit as last left for this game launched without Steam; 0 is off. */
+    fun gameFpsLimit(context: Context, program: String?, args: List<String>): Int =
+        NoSteamLaunch.fpsLimitKey(program, args)?.let { prefs(context).getInt(GAME_FPS_LIMIT + it, 0) } ?: 0
+
+    fun setGameFpsLimit(context: Context, program: String?, args: List<String>, fps: Int) {
+        val key = GAME_FPS_LIMIT + (NoSteamLaunch.fpsLimitKey(program, args) ?: return)
+        prefs(context).edit().apply { if (fps > 0) putInt(key, fps) else remove(key) }.apply()
+    }
 
     fun compositorFpsLimit(mirrorRefreshLimit: Int, sessionLimit: Int = 0, pip: Boolean = false): Int {
         val limit = when {
