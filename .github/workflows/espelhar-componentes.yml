@@ -1,0 +1,38 @@
+name: Espelhar componentes
+on:
+  push:
+    branches: [espelho-componentes]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: espelhar-componentes
+  cancel-in-progress: false
+jobs:
+  packs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Guardar os pacotes da 1.3.73
+        run: |
+          set -euo pipefail
+          gh run download 49128914471 -R "$GITHUB_REPOSITORY" -n droiddeck-packs -D packs
+          for pack in packs/*.tar.zst; do
+            name=$(basename "$pack" .tar.zst)
+            tag="pack-$name-$(sha256sum "$pack" | cut -c1-16)"
+            if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "@@SKIP $tag: already here"; continue; fi
+            gh release create "$tag" "$pack" -R "$GITHUB_REPOSITORY" --target f1fe7646575a73c1d4d714a8805e526feeb46b00 --prerelease --latest=false \
+              --title "$tag" --notes "Add-on pack $name, used by AriseOS builds (content-addressed)."
+            echo "@@DONE $tag"
+          done
+  mirror:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MIRROR_TARGET: f1fe7646575a73c1d4d714a8805e526feeb46b00
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/release/mirror_components.py
