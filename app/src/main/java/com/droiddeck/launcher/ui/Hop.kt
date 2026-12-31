@@ -122,6 +122,7 @@ internal fun HopBackChip(onBack: () -> Unit) {
     val shape = RoundedCornerShape(99.dp)
     Text(
         stringResource(R.string.hop_back, o.back), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         color = if (hot) colors.onBackground else colors.onSurfaceVariant,
         modifier = Modifier.heightIn(min = 44.dp).padding(vertical = 6.dp).clip(shape)
             .background(pal.signal.copy(alpha = if (hot) 0.16f else 0.08f))

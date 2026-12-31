@@ -147,7 +147,13 @@ def requested_by_app(appid, available):
     for name, (folder, _) in available.items():
         if os.path.basename(folder.rstrip("/")) == request["dir"]:
             return name
-    return None
+    # Valve's Proton is picked by its depot's folder, which only the recorded tools tie to a tool here.
+    try:
+        with open(STATE, encoding="utf-8") as f:
+            name = compat()["requested_tool"](request, json.load(f)["tools"])
+    except Exception:
+        return None
+    return name if name in available else None
 
 
 def choose_tool(appid, current, available):

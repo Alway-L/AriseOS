@@ -151,7 +151,9 @@ object SteamStorage {
 
     class ToolUse(val mappings: Map<String, String>, val installed: Set<String>, val x64: Boolean = false) {
         private fun key(tool: String) = if (x64) x64ToolName(tool) else tool
-        fun games(tool: String): Int = mappings.count { (app, name) -> name == key(tool) && app in installed }
+        fun games(tool: String): Int = mappings.count { (app, name) -> name == key(tool) && (app in installed || shortcut(app)) }
+        // Games added from outside Steam have no manifest to be listed as installed.
+        private fun shortcut(app: String) = (app.toLongOrNull() ?: 0L) >= (1L shl 31)
         fun isDefault(tool: String): Boolean = mappings["0"] == key(tool)
     }
 

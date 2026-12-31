@@ -82,8 +82,9 @@ object ProtonDefault {
         }
     }
 
-    fun gameChoice(context: Context, scope: String): GameChoice? =
-        parseGames(read(File(dir(context), GAMES)))[scope]
+    fun games(context: Context): Map<String, GameChoice?> = parseGames(read(File(dir(context), GAMES)))
+
+    fun gameChoice(context: Context, scope: String): GameChoice? = games(context)[scope]
 
     fun gameSelectedId(context: Context, scope: String, protons: List<ComponentsManager.Proton>): String? {
         val pick = gameChoice(context, scope) ?: return null
@@ -110,6 +111,7 @@ object ProtonDefault {
             Log.w(TAG, "could not write the Proton request", e)
             throw e
         }
+        GameProton.note(context, "default set to ${proton.dir.name}")
         val tool = state.tools.firstOrNull { it.valve == proton.valve && it.dir == proton.dir.name }
         return if (SessionState.running && state.live && (tool == null || state.pending != tool.name)) Outcome.LIVE else Outcome.NEXT_START
     }
@@ -144,14 +146,20 @@ object ProtonDefault {
     }
 
     @Synchronized
-    fun requestGame(context: Context, scope: String, proton: ComponentsManager.Proton?): Outcome {
+    fun requestGame(context: Context, scope: String, proton: ComponentsManager.Proton?): Outcome =
+        pickGame(context, scope, proton?.let { GameChoice(it.valve, it.dir.name) })
+
+    @Synchronized
+    fun pickGame(context: Context, scope: String, proton: GameChoice?): Outcome {
         require(GameEnvironment.validScope(scope))
         val d = dir(context)
         val choices = parseGames(read(File(d, GAMES))).toMutableMap()
-        choices[scope] = proton?.let { GameChoice(it.valve, it.dir.name) }
+        choices[scope] = proton
         writeGames(d, choices)
+        GameProton.forget(context, scope)
+        GameProton.note(context, "game $scope set to ${proton?.dir ?: "the default"}")
         val state = state(context)
-        val tool = proton?.let { selected -> state.tools.firstOrNull { it.valve == selected.valve && it.dir == selected.dir.name } }
+        val tool = proton?.let { selected -> state.tools.firstOrNull { it.valve == selected.valve && it.dir == selected.dir } }
         return if (SessionState.running && state.live && (proton == null || tool != null && state.pending != tool.name)) {
             Outcome.LIVE
         } else {

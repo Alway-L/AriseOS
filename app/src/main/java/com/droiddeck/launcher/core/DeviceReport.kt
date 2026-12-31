@@ -245,6 +245,19 @@ object DeviceReport {
         k("Broken library links", if (broken.isEmpty()) "none" else "${broken.size}: ${broken.take(8).joinToString()}")
         k("Runtime root", LinuxRuntime.rootDir(context).path)
 
+        h("Proton")
+        val proton = runCatching { com.droiddeck.launcher.session.GameProton.setup(context) }.getOrNull()
+        k("Installed", proton?.tools?.joinToString { it.name }?.ifEmpty { "none" })
+        k("App's default", proton?.default)
+        k("Steam's default", proton?.mapping?.get("0"))
+        com.droiddeck.launcher.session.SessionState.programArgs.let { it.getOrNull(it.indexOf("--app") + 1)?.takeIf { _ -> "--app" in it } }?.let { app ->
+            k("This game", proton?.tool(app)?.name)
+            k("  picked in the app", proton?.picks?.get(app)?.dir ?: "no")
+            k("  Steam's mapping", proton?.mapping?.get(app) ?: "none")
+            k("  last ran well with", com.droiddeck.launcher.session.GameProton.worked(context, app) ?: "not known")
+        }
+        com.droiddeck.launcher.session.GameProton.history(context).takeLast(12).forEach { k("  change", it) }
+
         h("Settings in effect")
         k("Client core override", SessionPrefs.clientCpusOverride(context))
         k("  client cores", CpuCores.listOrAll(SessionPrefs.clientCpus(context)))

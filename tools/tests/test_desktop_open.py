@@ -1,4 +1,5 @@
 import contextlib
+import json
 import os
 from pathlib import Path
 import runpy
@@ -428,6 +429,15 @@ class ProtonRunTest(Temp):
         self.assertEqual(RUN["choose_tool"]("70", current, available), ("droiddeck-proton-arm64", "Steam's default"))
         self.assertEqual(RUN["choose_tool"]("70", {"0": "GE-Proton"}, available), ("droiddeck-proton-arm64", "the default ARM64 Proton"))
         self.assertEqual(RUN["choose_tool"]("70", {}, {}), (None, None))
+
+    def test_valves_proton_picked_in_the_app_is_found_by_its_depot_folder(self):
+        available = RUN["tools"](str(self.root))
+        self.write("state.json", json.dumps({"tools": [
+            {"name": "droiddeck-proton-arm64", "dir": "Proton Experimental (ARM64)", "valve": True}]}))
+        picks = {"413150": {"valve": True, "dir": "Proton Experimental (ARM64)"}, "70": {"valve": True, "dir": "Proton 11.0 (ARM64)"}}
+        with mock.patch.dict(RUN["compat"](), {"game_requests": lambda: picks}):
+            self.assertEqual(RUN["requested_by_app"]("413150", available), "droiddeck-proton-arm64")
+            self.assertIsNone(RUN["requested_by_app"]("70", available))
 
     def test_a_steam_games_program_uses_its_prefix(self):
         program = self.game("413150", "Stardew Valley", "Stardew Valley.exe")

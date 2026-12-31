@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -137,7 +139,7 @@ private val QUEUED = Color(0xFFFFB86B)
 private val ROW_SHAPE = RoundedCornerShape(10.dp)
 private val LAYER_SHAPE = RoundedCornerShape(12.dp)
 
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun ComponentsPage(
     snapshot: Snapshot?,
@@ -212,6 +214,19 @@ fun ComponentsPage(
     }
     LaunchedEffect(games, selectedGameKey) {
         if (selectedGameKey != null && games.none { it.profileKey == selectedGameKey }) selectedGameKey = null
+    }
+    var protonSetup by remember { mutableStateOf<com.droiddeck.launcher.session.GameProton.Setup?>(null) }
+    LaunchedEffect(snapshot, gameProtonId, protons.rows) {
+        protonSetup = withContext(Dispatchers.IO) { runCatching { com.droiddeck.launcher.session.GameProton.setup(ctx) }.getOrNull() }
+    }
+    fun removalText(dirs: Set<String>, body: String): String {
+        val moved = protonSetup?.let { com.droiddeck.launcher.session.GameProton.movedByRemoval(it, dirs, games.map { g -> g.profileKey to g.name }) }.orEmpty()
+        if (moved.isEmpty()) return body
+        val groups = moved.groupBy({ it.second?.display ?: ctx.getString(R.string.advice_proton_none) }, { it.first })
+        return body + groups.map { (next, names) ->
+            val shown = names.take(6).joinToString(", ") + if (names.size > 6) " " + ctx.getString(R.string.proton_remove_more, names.size - 6) else ""
+            "\n\n" + ctx.getString(R.string.proton_remove_moves, shown, next)
+        }.joinToString("")
     }
     LaunchedEffect(selectedGame?.profileKey, snapshot) {
         profileLoadGeneration++
@@ -534,7 +549,7 @@ fun ComponentsPage(
                         modifier = (if (i == 0) Modifier.focusRequester(firstRow) else Modifier).trackRow(key, rowsAt),
                         onSelect = { if (v.proton.id != view?.proton?.id) { onProton(v.proton.id); flyHome(key, PROTON_TAB) } },
                         onDelete = {
-                            if (extra != null) ask(key, right, ctx.getString(R.string.proton_remove_title, v.proton.name), ctx.getString(R.string.proton_remove_body), ctx.getString(R.string.store_remove), true, v.proton.name) {
+                            if (extra != null) ask(key, right, ctx.getString(R.string.proton_remove_title, v.proton.name), removalText(setOf(v.proton.dir.name), ctx.getString(R.string.proton_remove_body)), ctx.getString(R.string.store_remove), true, v.proton.name) {
                                 protonActions.onRemove(extra.id, v.proton.dir.name)
                             }
                         },
@@ -616,7 +631,7 @@ fun ComponentsPage(
                             FocusText(stringResource(R.string.proton_remove_older, row.name), if (idle) pal.signal else colors.onSurfaceVariant) {
                                 if (!idle) return@FocusText
                                 ask(key, false, ctx.getString(R.string.proton_remove_older, row.name) + "?",
-                                    ctx.getString(R.string.proton_remove_older_body, older.joinToString(", ")),
+                                    removalText(older.toSet(), ctx.getString(R.string.proton_remove_older_body, older.joinToString(", "))),
                                     ctx.getString(R.string.store_remove), true, row.name) { protonActions.onRemoveOlder(row.id) }
                             }
                         }
@@ -715,7 +730,7 @@ fun ComponentsPage(
                 AriseTitle(stringResource(R.string.comp_title), stringResource(R.string.arise_comp_subtitle))
                 if (!narrow) DeviceChip(gpu)
                 Spacer(Modifier.weight(1f))
-                HopBackChip(onBack)
+                if (!narrow) HopBackChip(onBack)
                 if (!narrow) Text(
                     if (busy != null) "$busy…" else stringResource(R.string.comp_checked, checked),
                     fontSize = 13.sp, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -725,7 +740,10 @@ fun ComponentsPage(
                     onRefresh(); gpuActions.onRefresh()
                 }
             }
-            if (narrow) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) { DeviceChip(gpu) }
+            if (narrow) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                DeviceChip(gpu)
+                HopBackChip(onBack)
+            }
             Spacer(Modifier.height(14.dp))
             if (games.isNotEmpty()) {
                 Row(
@@ -1248,6 +1266,7 @@ private fun GameComponentOverrides(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GamePackageRow(
     comp: String,
@@ -1270,7 +1289,7 @@ private fun GamePackageRow(
             else stringResource(R.string.comp_game_component_runtime, proton.name)
         } else stringResource(R.string.comp_game_component_override, selected.version),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box {
                 ValueChip(
                     selected?.version ?: stringResource(R.string.comp_game_use_general),

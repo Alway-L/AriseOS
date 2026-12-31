@@ -27,6 +27,7 @@ object LaunchAdvice {
     class Item(
         val id: String, val title: Int, val detail: Int, val effect: Effect,
         val action: Int = 0, val fix: ((Context) -> Unit)? = null,
+        val detailArgs: List<String> = emptyList(), val accept: ((Context) -> Unit)? = null,
     )
 
     /** The profile a session intent starts with: the game's id, or empty for the Default profile. */
@@ -47,6 +48,7 @@ object LaunchAdvice {
             GameEnvironment.Config()
         }
         return buildList {
+            proton(context, scope)?.let(::add)
             if (SessionPrefs.logsEnabled(context) && SessionPrefs.gameDebugLogsEnabled(context)) add(
                 Item("debug-logs", R.string.advice_debug_logs, R.string.advice_debug_logs_detail, Effect.SLOW, R.string.advice_turn_off) {
                     SessionPrefs.setGameDebugLogsEnabled(it, false)
@@ -75,6 +77,23 @@ object LaunchAdvice {
             if (Build.VERSION.SDK_INT >= 29 && (power?.currentThermalStatus ?: 0) >= PowerManager.THERMAL_STATUS_SEVERE)
                 add(Item("heat", R.string.advice_heat, R.string.advice_heat_detail, Effect.SLOW))
         }
+    }
+
+    private fun proton(context: Context, scope: String): Item? {
+        if (scope.isEmpty()) return null
+        val change = GameProton.change(context, scope) ?: return null
+        val now = change.now?.display ?: context.getString(R.string.advice_proton_none)
+        val back = change.back
+        // Accepting the new Proton makes it the one the next change is compared with.
+        val accept: (Context) -> Unit = { ctx -> change.now?.let { GameProton.setWorked(ctx, scope, it.name) } }
+        return if (back == null) Item(
+            "game-proton", R.string.advice_proton, R.string.advice_proton_gone_detail, Effect.INCOMPATIBLE,
+            detailArgs = listOf(change.worked, now), accept = accept,
+        ) else Item(
+            "game-proton", R.string.advice_proton, R.string.advice_proton_detail, Effect.INCOMPATIBLE, R.string.advice_proton_back,
+            fix = { ProtonDefault.pickGame(it, scope, ProtonDefault.GameChoice(back.valve, back.dir)) },
+            detailArgs = listOf(change.worked, now, back.display), accept = accept,
+        )
     }
 
     private fun debugVariables(config: GameEnvironment.Config, scope: String): Item? {
@@ -138,6 +157,7 @@ object LaunchAdvice {
     }
 
     fun ignore(context: Context, items: List<Item>) {
-        prefs(context).edit().putStringSet(IGNORED, ignored(context) + items.map { it.id }).apply()
+        items.forEach { it.accept?.invoke(context) }
+        prefs(context).edit().putStringSet(IGNORED, ignored(context) + items.filter { it.accept == null }.map { it.id }).apply()
     }
 }

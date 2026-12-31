@@ -3570,4 +3570,11 @@
     <string name="advice_power_saver_detail">O Android reduz a velocidade do processador enquanto ela estiver ligada.</string>
     <string name="advice_heat">O aparelho está muito quente</string>
     <string name="advice_heat_detail">O Android está limitando a velocidade. Deixe esfriar, fora do carregador, antes de jogar.</string>
+    <string name="advice_proton">O Proton deste jogo mudou</string>
+    <string name="advice_proton_detail">Ele rodou bem pela última vez com %1$s e agora vai abrir com %2$s. O jogo pode não abrir. Você pode voltar para %3$s.</string>
+    <string name="advice_proton_back">Voltar ao anterior</string>
+    <string name="advice_proton_gone_detail">Ele rodou bem pela última vez com %1$s, que não está mais instalado. Agora vai abrir com %2$s e pode não funcionar. Você pode instalar o Proton anterior de novo em Componentes.</string>
+    <string name="advice_proton_none">nenhum Proton</string>
+    <string name="proton_remove_moves">Usado por: %1$s. Sem ele, passam a abrir com %2$s e podem não funcionar.</string>
+    <string name="proton_remove_more">e mais %1$d</string>
 </resources>

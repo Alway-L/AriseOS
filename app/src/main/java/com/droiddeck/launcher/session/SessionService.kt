@@ -714,6 +714,9 @@ class SessionService : Service() {
         if (pid > 1) {
             raiseTracer(pid, gen)
             SessionEvents.guestStarted(pid)
+            val app = SessionState.programArgs.let { it.getOrNull(it.indexOf("--app") + 1)?.takeIf { _ -> "--app" in it } }
+            startedProton = if (SessionState.mode != MODE_RUN || SessionState.program != NoSteamLaunch.PROTON_RUN || app == null) null
+            else runCatching { GameProton.setup(this).tool(app) }.getOrNull()?.let { StartedProton(app, it.name, android.os.SystemClock.uptimeMillis()) }
         } else {
             SessionEvents.record("guest.start_failed", mapOf("pid" to pid))
             SessionEvents.fail("GUEST_START_FAILED", "The guest process could not be started", pid)
@@ -1822,6 +1825,9 @@ class SessionService : Service() {
         }, "tracer-priority").start()
     }
 
+    private class StartedProton(val app: String, val name: String, val at: Long)
+    @Volatile private var startedProton: StartedProton? = null
+
     private fun stopSession(status: Int) {
         cancelQueuedSteamGame()
         gameExitWatchToken++
@@ -1836,6 +1842,10 @@ class SessionService : Service() {
             val ended = SessionPaths.take()
             if (ended != null) SessionArtifacts.collectionStarted(ended)
             ended to SessionState.steamClientArch
+        }
+        startedProton?.let {
+            startedProton = null
+            if (android.os.SystemClock.uptimeMillis() - it.at >= GameProton.WORKED_MS) GameProton.setWorked(this, it.app, it.name)
         }
         SessionState.micAvailable = false
         SessionState.micEnabled = false

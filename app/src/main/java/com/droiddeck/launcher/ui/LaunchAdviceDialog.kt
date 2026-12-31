@@ -58,7 +58,7 @@ internal fun LaunchAdviceDialog(
                         stringResource(if (item.effect == LaunchAdvice.Effect.SLOW) R.string.advice_slow else R.string.advice_incompatible),
                         fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = AttentionAmber,
                     )
-                    Text(stringResource(item.detail), fontSize = 12.5.sp, lineHeight = 17.sp, color = colors.onSurfaceVariant)
+                    Text(stringResource(item.detail, *item.detailArgs.toTypedArray()), fontSize = 12.5.sp, lineHeight = 17.sp, color = colors.onSurfaceVariant)
                 }
                 if (item.fix != null) SecondaryButton(stringResource(item.action), compact = true) { onFix(item) }
             }

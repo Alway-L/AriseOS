@@ -3653,4 +3653,11 @@
     <string name="advice_power_saver_detail">Android lowers the processor speed while it is on.</string>
     <string name="advice_heat">The device is too hot</string>
     <string name="advice_heat_detail">Android is limiting its speed. Let it cool down, off the charger, before playing.</string>
+    <string name="advice_proton">This game\'s Proton changed</string>
+    <string name="advice_proton_detail">It last ran well with %1$s and will now start with %2$s. The game may not open. You can go back to %3$s.</string>
+    <string name="advice_proton_back">Go back to the previous one</string>
+    <string name="advice_proton_gone_detail">It last ran well with %1$s, which is no longer installed. It will now start with %2$s, and may not open. You can install the previous Proton again under Components.</string>
+    <string name="advice_proton_none">no Proton</string>
+    <string name="proton_remove_moves">Used by %1$s. Without it, they start with %2$s and may not open.</string>
+    <string name="proton_remove_more">and %1$d more</string>
 </resources>

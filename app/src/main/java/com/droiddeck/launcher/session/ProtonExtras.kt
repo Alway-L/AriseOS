@@ -171,11 +171,13 @@ object ProtonExtras {
     fun remove(context: Context, tool: Tool, dir: String? = null) {
         val name = if (dir != null) dir.takeIf { it in installedAll(context, tool) } ?: return else installed(context, tool) ?: return
         if (File(toolsDir(context), name).deleteRecursively()) ComponentsManager.forgetProton(context, name)
+        GameProton.note(context, "removed $name")
     }
 
     fun removeOlder(context: Context, tool: Tool) {
         installedAll(context, tool).dropLast(1).forEach {
             if (File(toolsDir(context), it).deleteRecursively()) ComponentsManager.forgetProton(context, it)
+            GameProton.note(context, "removed $it")
         }
     }
 
@@ -191,6 +193,7 @@ object ProtonExtras {
                 if (runCatching { ComponentsManager.carryOver(context, old, newest) }.onFailure { Log.w(TAG, "components of $old", it) }.isFailure) continue
                 if (runCatching { keepUserSettings(context, old, newest) }.onFailure { Log.w(TAG, "user settings of $old", it) }.isFailure) continue
                 if (runCatching { ProtonDefault.moveGames(context, setOf(old), newest) }.onFailure { Log.w(TAG, "per-game picks of $old", it) }.isFailure) continue
+                GameProton.note(context, "$newest replaced $old")
                 if (File(toolsDir(context), old).deleteRecursively()) ComponentsManager.forgetProton(context, old)
                 else Log.w(TAG, "could not remove $old")
             }
@@ -324,6 +327,7 @@ object ProtonExtras {
                 archive.delete()
                 unqueue(context, tool)
                 record(context, tool, placed, asset.tag)
+                GameProton.note(context, "installed ${placed ?: asset.tag}")
                 if (tool.id == OWN) replaceOlder(context, tool)
                 if (EsyncPacks.enabled(context)) {
                     onProgress(context.getString(R.string.esync_fetching), -1)
